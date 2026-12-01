@@ -215,7 +215,11 @@ python3 "Tools~/update_core.py" v0.2.0
 ```
 
 On Android the SDK loads the library through `System.loadLibrary`, so the
-core's HTTP backend gets the JavaVM; nothing else is needed. The core's own
+core's HTTP backend gets the JavaVM; nothing else is needed. The call runs as a
+Java `Runnable` on Unity's main thread: `System.loadLibrary` searches the class
+loader of its Java caller, and with GameActivity Unity's main thread is a native
+thread with no Java caller, so a direct call searches only the system libraries
+and reports `libapex_core.so` as not found. The core's own
 log lines appear in the Unity log under the `ApexCore` tag.
 
 ## SDK source hash
