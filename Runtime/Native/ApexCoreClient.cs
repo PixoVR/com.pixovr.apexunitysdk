@@ -107,11 +107,7 @@ namespace PixoVR.Apex.Native
 			try
 			{
 #if UNITY_ANDROID && !UNITY_EDITOR
-				using (AndroidJavaClass javaSystem = new AndroidJavaClass("java.lang.System"))
-				{
-					javaSystem.CallStatic("loadLibrary", ApexNative.kLibraryName);
-				}
-
+				AndroidLibraryLoader.Load();
 #endif
 				uint abiVersion = ApexNative.ApexAbiVersion();
 				uint abiMajor = abiVersion >> 16;
@@ -145,6 +141,57 @@ namespace PixoVR.Apex.Native
 
 			return false;
 		}
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+		/// <summary>
+		/// Loads the core through System.loadLibrary from inside a Java callback.
+		/// System.loadLibrary searches the class loader of the Java method that calls it. Called
+		/// straight from C# on Unity's main thread there is no such method when that thread is a
+		/// native one, as it is with GameActivity, so Android searches only the system libraries
+		/// and reports libapex_core.so as not found. Running the call as a Runnable on the same
+		/// thread puts Unity's proxy class, loaded by the app's class loader, on the stack instead.
+		/// </summary>
+		private sealed class AndroidLibraryLoader : AndroidJavaProxy
+		{
+			private Exception m_failure;
+
+			private AndroidLibraryLoader()
+				: base("java.lang.Runnable")
+			{
+			}
+
+			public static void Load()
+			{
+				AndroidLibraryLoader libraryLoader = new AndroidLibraryLoader();
+				// Thread.run (not start) calls the Runnable on this thread, before returning.
+				using (AndroidJavaObject callingThread = new AndroidJavaObject("java.lang.Thread", libraryLoader))
+				{
+					callingThread.Call("run");
+				}
+
+				if (libraryLoader.m_failure != null)
+				{
+					throw libraryLoader.m_failure;
+				}
+			}
+
+			// StyleCheck: external name
+			public void run()
+			{
+				try
+				{
+					using (AndroidJavaClass javaSystem = new AndroidJavaClass("java.lang.System"))
+					{
+						javaSystem.CallStatic("loadLibrary", ApexNative.kLibraryName);
+					}
+				}
+				catch (Exception exception)
+				{
+					m_failure = exception;
+				}
+			}
+		}
+#endif
 
 		/// <summary>True when moduleVersion is "MAJOR.MINOR.PATCH" as the platform expects.</summary>
 		public static bool IsModuleVersionValid(string moduleVersion)

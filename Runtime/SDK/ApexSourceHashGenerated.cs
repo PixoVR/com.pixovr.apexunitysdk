@@ -6,6 +6,6 @@ namespace PixoVR.Apex.Utils
 {
 	public static partial class ApexUtils
 	{
-		public static string SDKSourceHash => "7f920ffc075bd041c4e2acadc89835826512ca26f832f03d246420ea8dbf4d8c";
+		public static string SDKSourceHash => "0e4a6ba4296c6df3169342cbbf4560fa6134981031976d00fb957f0b7e647eee";
 	}
 }
