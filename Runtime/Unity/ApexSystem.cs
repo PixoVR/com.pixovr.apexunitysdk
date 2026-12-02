@@ -1390,6 +1390,11 @@ namespace PixoVR.Apex
 
         private Extensions AppendStandardContextExtension(Extensions currentContextExtensions)
         {
+            if (currentContextExtensions == null)
+            {
+                return AppendStandardContextExtension((Extension)null);
+            }
+
             return AppendStandardContextExtension(new Extension(currentContextExtensions.ToJObject()));
         }
 
