@@ -44,6 +44,10 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
+      # Run one Unity version at a time. Each job borrows a floating license, and a push to a
+      # branch with an open PR starts two runs (push and pull_request); with every job in
+      # parallel the server runs out of licenses and hands back an empty one.
+      max-parallel: 1
       matrix:
         # Covers both sides of the UNITY_6000_0_OR_NEWER branches.
         unityVersion:
