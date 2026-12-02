@@ -175,8 +175,8 @@ namespace PixoVR.Apex.Native
 				}
 			}
 
-			// StyleCheck: external name
-			public void run()
+			// The Java interface fixes the name.
+			public void run() // StyleCheck: external name
 			{
 				try
 				{
