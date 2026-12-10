@@ -1300,7 +1300,6 @@ namespace PixoVR.Apex
 
         protected bool _SendHeartbeat()
         {
-            Debug.unityLogger.Log(LogType.Log, TAG, "Sending heartbeat...");
             if (!sessionInProgress)
                 return false;
 

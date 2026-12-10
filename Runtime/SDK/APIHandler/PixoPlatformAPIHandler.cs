@@ -568,11 +568,9 @@ namespace PixoVR.Apex
         public override async void SendHeartbeat(string authToken, int sessionId, Action<HttpResponseMessage, object> success = null, Action<HttpResponseMessage, FailureResponse> failure = null)
         {
             HeartbeatData heartbeatData = new HeartbeatData(sessionId);
-            Debug.Log("Sending heartbeat async.");
             using (UnityWebRequest uwr = MakePost(apiURL, "/heartbeat/pulse", heartbeatData.ToJSON(), authToken))
             {
                 await SendAsync(uwr);
-                Debug.Log("Heart beat sent.");
                 HttpResponseMessage response = ToHttpResponse(uwr);
                 string body = uwr.downloadHandler.text;
 
@@ -582,7 +580,6 @@ namespace PixoVR.Apex
                     failure?.Invoke(response, responseContent as FailureResponse);
                     return;
                 }
-                Debug.Log("Successfully deserialized heartbeat info.");
                 success?.Invoke(response, null);
             }
         }
