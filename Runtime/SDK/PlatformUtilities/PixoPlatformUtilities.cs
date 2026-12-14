@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using UDebug = UnityEngine.Debug;
 
 namespace PixoVR.Apex
 {
@@ -25,19 +24,16 @@ namespace PixoVR.Apex
 
         public static bool OpenURL(string url)
         {
-            UDebug.Log($"PixoPlatformUtilities::OpenURL {url}");
             return Instance.PlatformUtilities.OpenURL(url);
         }
 
         public static bool OpenApplication(string applicationPath, string[] argumentKeys, string[] argumentValues)
         {
-            UDebug.Log($"PixoPlatformUtilities::OpenApplication {applicationPath}");
             return Instance.PlatformUtilities.OpenApplication(applicationPath, argumentKeys, argumentValues);
         }
 
         public static void CloseCurrentApplication()
         {
-            UDebug.Log($"PixoPlatformUtilities::CloseCurrentApplication");
             Instance.PlatformUtilities.CloseCurrentApplication();
         }
 

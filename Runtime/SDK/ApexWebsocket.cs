@@ -43,7 +43,6 @@ namespace PixoVR.Apex
 
         public async Task<bool> Connect(Uri endpoint, int attemptTries = 3)
         {
-            Debug.Log("Connecting websocket to endpoint " + endpoint.ToString());
             if (WebSocket == null)
             {
                 WebSocket = new ClientWebSocket();
@@ -69,7 +68,7 @@ namespace PixoVR.Apex
                     if(!(ex is WebSocketException))
                     {
                         // Silently give up here because of an awful exception happening.
-                        Debug.LogError(ex);
+                        ApexLog.Error(nameof(ApexWebsocket), ex);
                         currentAttempt = attemptTries;
                     }
 
@@ -83,18 +82,16 @@ namespace PixoVR.Apex
                 }
 
                 currentAttempt++;
-                Debug.LogWarning("Failed to connect on attempt " + currentAttempt + ".");
+                ApexLog.Warning(nameof(ApexWebsocket), "Failed to connect on attempt " + currentAttempt + ".");
                 await Task.Delay(5000);
             }
 
-            Debug.Log("Web socket connection attempt has occured.");
             if (WebSocket.State != WebSocketState.Open)
             {
                 OnConnectFailed.Invoke(connectionMessage);
                 return false;
             }
 
-            Debug.Log("Web socket connection was successful.");
             OnConnectSuccess.Invoke();
 
             StartReceiving();
@@ -106,7 +103,6 @@ namespace PixoVR.Apex
 
         void HandleOnMessageSent()
         {
-            Debug.Log("Message Sent");
             ProcessNextRequest();
         }
 
@@ -133,13 +129,12 @@ namespace PixoVR.Apex
                 {
                     case ApexWebsocketRequestType.AuthorizationCode:
                         {
-                            Debug.Log("Sending Auth Code Request");
                             SendString("{\"action\": \"authcode\" }");
                         }
                         break;
                     default:
                         {
-                            Debug.LogError("Invalid request type submitted of type " + NextRequestType);
+                            ApexLog.Error(nameof(ApexWebsocket), "Invalid request type submitted of type " + NextRequestType);
                         }
                         break;
                 }
@@ -153,14 +148,12 @@ namespace PixoVR.Apex
 
         void SendString(string message)
         {
-            Debug.Log("Sending string: " + message);
             byte[] messageArray = Encoding.UTF8.GetBytes(message);
             Task.Run(() => Send(messageArray));
         }
 
         async void Send(byte[] message)
         {
-            Debug.Log("Sending data of length " + message.Length);
             bool socketClosed = (WebSocket.State != WebSocketState.Open);
             bool messageSent = true;
 
@@ -175,11 +168,11 @@ namespace PixoVR.Apex
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogWarning("Websocket send stopped with exception of type " + ex.GetType().Name);
+                    ApexLog.Warning(nameof(ApexWebsocket), "Websocket send stopped with exception of type " + ex.GetType().Name);
                     // WebSocketException means likely that the socket was aborted.
                     if (ex is OperationCanceledException || WebSocket.CloseStatus.HasValue)
                     {
-                        Debug.LogWarning("Websocket closed because " + ex.Message);
+                        ApexLog.Warning(nameof(ApexWebsocket), "Websocket closed because " + ex.Message);
                     }
                     else if (ex is WebSocketException)
                     {
@@ -215,9 +208,6 @@ namespace PixoVR.Apex
                         // No cancellation token because cancelling destroys the socket.
                         WebSocketReceiveResult result = await WebSocket.ReceiveAsync(bytesReceived, System.Threading.CancellationToken.None);
 
-                        //Partial data received
-                        Debug.Log("Data: " + Encoding.UTF8.GetString(receiveBuffer, bufferOffset, result.Count));
-
                         bufferOffset += result.Count;
                         if (result.EndOfMessage)
                         {
@@ -229,16 +219,16 @@ namespace PixoVR.Apex
                     }
                     catch (Exception ex)
                     {
-                        Debug.LogWarning("Websocket receive stopped with exception of type " + ex.GetType().Name);
+                        ApexLog.Warning(nameof(ApexWebsocket), "Websocket receive stopped with exception of type " + ex.GetType().Name);
                         // WebSocketException means likely that the socket was aborted.
                         if (ex is OperationCanceledException || WebSocket.CloseStatus.HasValue)
                         {
-                            Debug.LogWarning("Websocket closed.");
+                            ApexLog.Warning(nameof(ApexWebsocket), "Websocket closed.");
                             finishedReceiving = socketClosed = true;
                         }
                         else if(ex is WebSocketException)
                         {
-                            Debug.LogWarning("Websocket closed because " + ex.Message);
+                            ApexLog.Warning(nameof(ApexWebsocket), "Websocket closed because " + ex.Message);
                             await CloseSocket();
                         }
                         else

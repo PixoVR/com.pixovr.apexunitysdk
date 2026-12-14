@@ -47,12 +47,8 @@ public static class PixoVREditorCommands
 
         if (packageList.Status != StatusCode.Success)
         {
-            Debug.Log("Failed to get a list of packages.");
+            Debug.LogWarning("Failed to get a list of packages.");
             return;
-        }
-        else
-        {
-            Debug.Log("Was successful in finding all of the packages.");
         }
 
         string packageVersion = "", packageAssetPath = "";
@@ -60,7 +56,6 @@ public static class PixoVREditorCommands
         {
             if (package.name.Equals("com.pixovr.apexunitysdk"))
             {
-                Debug.Log($"Package info: {package.name} v{package.version} - {package.assetPath}");
                 packageVersion = package.version;
                 packageAssetPath = package.assetPath;
             }
@@ -107,7 +102,6 @@ public static class PixoVREditorCommands
             string path = AssetDatabase.GUIDToAssetPath(guids[0]);
             string[] pathParts = path.Split("/");
             path = Path.Combine(pathParts[0], pathParts[1]);
-            Debug.Log("Prebuild Script path: " + path);
             return path;
         }
 

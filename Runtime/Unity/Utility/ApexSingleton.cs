@@ -23,7 +23,7 @@ namespace PixoVR.Apex
                 }
                 else if(instance != targetInstance)
                 {
-                    Debug.unityLogger.Log(LogType.Warning, MASTER_TAG, "Destroying an instance that was created after.");
+                    ApexLog.Warning(MASTER_TAG, "Destroying an instance that was created after.");
                     Destroy(targetInstance.gameObject);
                 }
             }
@@ -37,7 +37,7 @@ namespace PixoVR.Apex
             {
                 if (ApplicationIsQuitting)
                 {
-                    Debug.unityLogger.Log(LogType.Warning, MASTER_TAG, "Singleton Instance '{0}' won't be created while application is quitting.");
+                    ApexLog.Warning(MASTER_TAG, $"Singleton Instance '{typeof(T).Name}' won't be created while application is quitting.");
                     return null;
                 }
 
@@ -65,13 +65,13 @@ namespace PixoVR.Apex
 
                         if (existingInstances.Length > 1)
                         {
-                            Debug.unityLogger.Log(LogType.Error, MASTER_TAG, "Multiple instances of '{0}' found. There should only be 1 instances. Reopening the scene might fix the problem.");
+                            ApexLog.Error(MASTER_TAG, $"Multiple instances of '{typeof(T).Name}' found. There should only be 1 instances. Reopening the scene might fix the problem.");
                             return instance;
                         }
 
                         if (instance == null)
                         {
-                            Debug.unityLogger.Log(LogType.Assert, MASTER_TAG, "An instance was found and is still null.");
+                            ApexLog.Error(MASTER_TAG, "An instance was found and is still null.");
                             return null;
                         }
                     }
@@ -92,7 +92,6 @@ namespace PixoVR.Apex
         /// </summary>
         public virtual void OnDestroy()
         {
-            Debug.unityLogger.Log(LogType.Log, MASTER_TAG, "On Destroy on singleton called.");
             ApplicationIsQuitting = true;
         }
     }

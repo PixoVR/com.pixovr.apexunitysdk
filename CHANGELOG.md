@@ -129,5 +129,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
  - Added **SubmitLog** to upload a log file (.txt, .log or .zip) for the signed-in user. The log is filed under the configured module ID and the user's organization and account.
 
 ### [Unreleased]
+ - Removed verbose SDK logging (request/response bodies, flow tracing, and logs that printed login tokens). Remaining warnings and errors go through the new `ApexLog` helper and are compiled in only when the `PIXOVR_APEX_DEBUG` scripting define symbol is set.
  - Added **ApexUtils.SDKSourceHash**, a SHA-256 of the SDK Runtime sources, and sends it as `sdk_source_hash` in the xAPI context extensions alongside `sdk_version`. It changes whenever ApexSystem or any code it compiles against changes, independent of the package version.
  - The editor regenerates the hash automatically when the package is embedded or local. Outside Unity, run `python3 "Tools~/source_hash.py" --write`. CI fails if the committed hash is stale.

@@ -31,12 +31,12 @@ namespace PixoVR.Apex
             }
             catch (AndroidJavaException e)
             {
-                Debug.unityLogger.Log(LogType.Exception, TAG, "JNI Exception: " + e);
+                ApexLog.Error(TAG, "JNI Exception: " + e);
                 return false;
             }
             catch (Exception ex)
             {
-                Debug.unityLogger.Log(LogType.Exception, TAG, "Unexpected Exception: " + ex);
+                ApexLog.Error(TAG, "Unexpected Exception: " + ex);
                 return false;
             }
         }
@@ -65,12 +65,12 @@ namespace PixoVR.Apex
             }
             catch (AndroidJavaException e)
             {
-                Debug.unityLogger.Log(LogType.Exception, TAG, "JNI Exception: " + e);
+                ApexLog.Error(TAG, "JNI Exception: " + e);
                 return default;
             }
             catch (Exception ex)
             {
-                Debug.unityLogger.Log(LogType.Exception, TAG, "Unexpected Exception: " + ex);
+                ApexLog.Error(TAG, "Unexpected Exception: " + ex);
                 return default;
             }
         }
@@ -99,12 +99,12 @@ namespace PixoVR.Apex
             }
             catch (AndroidJavaException e)
             {
-                Debug.unityLogger.Log(LogType.Exception, TAG, "JNI Exception: " + e);
+                ApexLog.Error(TAG, "JNI Exception: " + e);
                 return false;
             }
             catch (Exception ex)
             {
-                Debug.unityLogger.Log(LogType.Exception, TAG, "Unexpected Exception: " + ex);
+                ApexLog.Error(TAG, "Unexpected Exception: " + ex);
                 return false;
             }
         }
@@ -133,12 +133,12 @@ namespace PixoVR.Apex
             }
             catch (AndroidJavaException e)
             {
-                Debug.unityLogger.Log(LogType.Exception, TAG, "JNI Exception: " + e);
+                ApexLog.Error(TAG, "JNI Exception: " + e);
                 return default;
             }
             catch (Exception ex)
             {
-                Debug.unityLogger.Log(LogType.Exception, TAG, "Unexpected Exception: " + ex);
+                ApexLog.Error(TAG, "Unexpected Exception: " + ex);
                 return default;
             }
         }
@@ -163,12 +163,12 @@ namespace PixoVR.Apex
             }
             catch (AndroidJavaException e)
             {
-                Debug.unityLogger.Log(LogType.Exception, TAG, "JNI Exception: " + e);
+                ApexLog.Error(TAG, "JNI Exception: " + e);
                 return default;
             }
             catch (Exception ex)
             {
-                Debug.unityLogger.Log(LogType.Exception, TAG, "Unexpected Exception: " + ex);
+                ApexLog.Error(TAG, "Unexpected Exception: " + ex);
                 return default;
             }
         }
@@ -193,12 +193,12 @@ namespace PixoVR.Apex
             }
             catch (AndroidJavaException e)
             {
-                Debug.unityLogger.Log(LogType.Exception, TAG, "JNI Exception: " + e);
+                ApexLog.Error(TAG, "JNI Exception: " + e);
                 return default;
             }
             catch (Exception ex)
             {
-                Debug.unityLogger.Log(LogType.Exception, TAG, "Unexpected Exception: " + ex);
+                ApexLog.Error(TAG, "Unexpected Exception: " + ex);
                 return default;
             }
         }

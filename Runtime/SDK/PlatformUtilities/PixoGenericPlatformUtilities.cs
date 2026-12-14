@@ -9,7 +9,6 @@ namespace PixoVR.Apex
     {
         public PixoGenericPlatformUtilities()
         {
-            Debug.Log($"Initializing class {GetType().Name}");
         }
 
         public virtual bool OpenURL(string url)
@@ -42,12 +41,10 @@ namespace PixoVR.Apex
         public virtual Dictionary<string, string> ParseURLArguments(string url)
         {
             url = UnityWebRequest.UnEscapeURL(url);
-            Debug.Log($"Parsing URL Arguments {url}");
             string urlData = url.Substring(url.IndexOf('?') + 1);
 
             if (urlData.Length <= 0)
             {
-                Debug.Log("No ? found in the url.");
                 return null;
             }
 
@@ -57,7 +54,6 @@ namespace PixoVR.Apex
             string[] optionalDataSplit = urlData.Split("optional=");
             if (optionalDataSplit.Length > 1)
             {
-                Debug.Log($"Optional data parts {optionalDataSplit[0]}  --  {optionalDataSplit[1]}");
                 urlData = optionalDataSplit[0];
                 string optionalData = optionalDataSplit[1];
                 int jsonEndPosition = optionalData.LastIndexOf('}');
@@ -73,7 +69,6 @@ namespace PixoVR.Apex
                         baseData = baseData.Remove(baseData.Length - 1, 1);
                     }
                     urlData = baseData + otherData;
-                    Debug.Log($"Combined url: {urlData}");
                 }
             }
 
@@ -81,22 +76,18 @@ namespace PixoVR.Apex
 
             if (dataArray.Length <= 0)
             {
-                Debug.Log("No arguments found on the url.");
                 return null;
             }
 
             foreach (string dataElement in dataArray)
             {
-                Debug.Log($"Parsing: {dataElement}");
                 string[] dataParts = dataElement.Split('=', 2);
 
                 if (dataParts.Length <= 1)
                 {
-                    Debug.Log($"No named argument.");
                     continue;
                 }
 
-                Debug.Log($"Found argument {dataParts[0]} - {dataParts[1]}");
                 parameters.Add(dataParts[0], dataParts[1]);
             }
 
