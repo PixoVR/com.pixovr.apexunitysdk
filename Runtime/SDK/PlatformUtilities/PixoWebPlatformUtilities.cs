@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using UnityEngine;
-using UDebug = UnityEngine.Debug;
 
 namespace PixoVR.Apex
 {
@@ -11,15 +10,13 @@ namespace PixoVR.Apex
     {
         public PixoWebPlatformUtilities() : base()
         {
-            UDebug.Log($"Initializing class {GetType().Name}");
         }
 
         public override bool OpenURL(string url)
         {
-            UDebug.Log($"[{GetType().Name}] Opening url {url}");
             if (string.IsNullOrEmpty(url))
             {
-                UDebug.Log("[{GetType().Name}] Url is empty or null.");
+                ApexLog.Warning(nameof(PixoWebPlatformUtilities), "Url is empty or null.");
                 return false;
             }
 
@@ -29,7 +26,7 @@ namespace PixoVR.Apex
 
         public override bool OpenApplication(string applicationPath, string[] argumentKeys, string[] argumentValues)
         {
-            UDebug.LogAssertion("[{GetType().Name}] Cannot open an application by path on Web.");
+            ApexLog.Error(nameof(PixoWebPlatformUtilities), "Cannot open an application by path on Web.");
             return false;
         }
 
@@ -39,7 +36,6 @@ namespace PixoVR.Apex
             // We don't want to parse any parameters in the editor as it has its own list of arguments.
             return new Dictionary<string, string>();
 #else
-            UDebug.Log("[{GetType().Name}] Parsing from URL.");
             return ParseURLArguments(Application.absoluteURL);
 #endif
         }
@@ -48,7 +44,7 @@ namespace PixoVR.Apex
         {
             if (string.IsNullOrEmpty(fileName))
             {
-                UDebug.LogError("File name is null or empty.");
+                ApexLog.Error(nameof(PixoWebPlatformUtilities), "File name is null or empty.");
                 data = null;
                 return false;
             }
@@ -59,7 +55,7 @@ namespace PixoVR.Apex
             {
                 if (!File.Exists(path))
                 {
-                    UDebug.LogError($"File not found at path: {path}");
+                    ApexLog.Error(nameof(PixoWebPlatformUtilities), $"File not found at path: {path}");
                     data = null;
                     return false;
                 }
@@ -69,7 +65,7 @@ namespace PixoVR.Apex
             }
             catch (Exception ex)
             {
-                UDebug.LogError($"Failed to read file: {path}\nException: {ex.Message}");
+                ApexLog.Error(nameof(PixoWebPlatformUtilities), $"Failed to read file: {path}\nException: {ex.Message}");
                 data = null;
                 return false;
             }
@@ -79,7 +75,7 @@ namespace PixoVR.Apex
         {
             if (string.IsNullOrEmpty(fileName))
             {
-                UDebug.LogError("File name is null or empty.");
+                ApexLog.Error(nameof(PixoWebPlatformUtilities), "File name is null or empty.");
                 data = null;
                 return false;
             }
@@ -90,7 +86,7 @@ namespace PixoVR.Apex
             {
                 if (!File.Exists(path))
                 {
-                    UDebug.LogError($"File not found at path: {path}");
+                    ApexLog.Error(nameof(PixoWebPlatformUtilities), $"File not found at path: {path}");
                     data = null;
                     return false;
                 }
@@ -100,7 +96,7 @@ namespace PixoVR.Apex
             }
             catch (Exception ex)
             {
-                UDebug.LogError($"Failed to read file: {path}\nException: {ex.Message}");
+                ApexLog.Error(nameof(PixoWebPlatformUtilities), $"Failed to read file: {path}\nException: {ex.Message}");
                 data = null;
                 return false;
             }
@@ -110,14 +106,14 @@ namespace PixoVR.Apex
         {
             if (string.IsNullOrEmpty(fileName))
             {
-                UDebug.LogError("File name is null or empty.");
+                ApexLog.Error(nameof(PixoWebPlatformUtilities), "File name is null or empty.");
                 data = null;
                 return false;
             }
 
             if (data == null || data.Length == 0)
             {
-                UDebug.LogError("No data provided to write.");
+                ApexLog.Error(nameof(PixoWebPlatformUtilities), "No data provided to write.");
                 return false;
             }
 
@@ -126,12 +122,11 @@ namespace PixoVR.Apex
             try
             {
                 File.WriteAllBytes(path, data);
-                UDebug.Log($"File saved successfully at: {path}");
                 return true;
             }
             catch (Exception ex)
             {
-                UDebug.LogError($"Failed to write file at {path}:\n{ex.Message}");
+                ApexLog.Error(nameof(PixoWebPlatformUtilities), $"Failed to write file at {path}:\n{ex.Message}");
                 return false;
             }
         }
@@ -140,14 +135,14 @@ namespace PixoVR.Apex
         {
             if (string.IsNullOrEmpty(fileName))
             {
-                UDebug.LogError("File name is null or empty.");
+                ApexLog.Error(nameof(PixoWebPlatformUtilities), "File name is null or empty.");
                 data = null;
                 return false;
             }
 
             if (data == null || data.Length == 0)
             {
-                UDebug.LogError("No data provided to write.");
+                ApexLog.Error(nameof(PixoWebPlatformUtilities), "No data provided to write.");
                 return false;
             }
 
@@ -164,12 +159,11 @@ namespace PixoVR.Apex
                     File.WriteAllText(path, data, encoding);
                 }
 
-                UDebug.Log($"File saved successfully at: {path}");
                 return true;
             }
             catch (Exception ex)
             {
-                UDebug.LogError($"Failed to write file at {path}:\n{ex.Message}");
+                ApexLog.Error(nameof(PixoWebPlatformUtilities), $"Failed to write file at {path}:\n{ex.Message}");
                 return false;
             }
         }

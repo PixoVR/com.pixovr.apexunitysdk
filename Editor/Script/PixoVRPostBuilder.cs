@@ -69,7 +69,6 @@ public class PixoVRPostBuilder
 
         // Save changes
         plist.WriteToFile(plistPath);
-        UnityEngine.Debug.Log($"Custom URL scheme added to Info.plist: {ProjectSettings.CustomURLScheme}://");
 #endif
     }
 

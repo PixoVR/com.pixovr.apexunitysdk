@@ -89,13 +89,11 @@ namespace PixoVR.Apex
         {
             get
             {
-                Debug.unityLogger.Log(LogType.Log, TAG, $"Getting passed login token as {Instance.loginToken} in instance {Instance.gameObject.name}");
                 return Instance.loginToken;
             }
 
             protected set
             {
-                Debug.unityLogger.Log(LogType.Error, TAG, $"Setting passed login token to {value}");
                 Instance.loginToken = value;
             }
         }
@@ -225,11 +223,7 @@ namespace PixoVR.Apex
 
         void Awake()
         {
-            Debug.unityLogger.Log(LogType.Log, TAG, $"ApexSystem found on {gameObject.name}");
-            if (!InitializeInstance(this))
-            {
-                Debug.unityLogger.Log(LogType.Log, TAG, "Instance already initialized.");
-            }
+            InitializeInstance(this);
 
             var projectSettings = Resources.Load<Editor.PixoVRProjectSettings>("PixoVRProjectSettings");
             if (projectSettings != null)
@@ -251,13 +245,11 @@ namespace PixoVR.Apex
 #endif
             if (runSetupOnAwake)
             {
-                Debug.unityLogger.Log(LogType.Log, TAG, "Running on awake!");
                 SetupAPI();
             }
 
             DontDestroyOnLoad(gameObject);
 #if MANAGE_XR && !UNITY_EDITOR && !UNITY_WEBGL
-            Debug.unityLogger.Log(LogType.Log, TAG, "Using ManageXR");
             InitMXRSDK();
 #endif
         }
@@ -270,17 +262,14 @@ namespace PixoVR.Apex
 #if MANAGE_XR
         async void InitMXRSDK()
         {
-            Debug.unityLogger.Log(LogType.Log, TAG, "Initializing the ManageXR SDK");
             await MXRManager.InitAsync();
             MXRManager.System.OnDeviceStatusChange += OnDeviceStatusChanged;
             deviceSerialNumber = MXRManager.System.DeviceStatus.serial;
-            Debug.unityLogger.Log(LogType.Log, TAG, $"Device serial set to {deviceSerialNumber}");
         }
 
         void OnDeviceStatusChanged(DeviceStatus newDeviceStatus)
         {
             deviceSerialNumber = newDeviceStatus.serial;
-            Debug.unityLogger.Log(LogType.Log, TAG, $"Device serial number changed to {deviceSerialNumber}");
         }
 #endif
 
@@ -303,22 +292,17 @@ namespace PixoVR.Apex
 
         void SetupPlatformConfiguration()
         {
-            Debug.unityLogger.Log(LogType.Log, TAG, "SetupPlatformConfiguration");
-
 #if UNITY_ANDROID
             if (PixoAndroidUtils.DoesFileExistInSharedLocation("pixoconfig.cnf"))
             {
-                Debug.unityLogger.Log(LogType.Log, TAG, "Found pixoconfig.cnf");
-
                 string configContent = PixoAndroidUtils.ReadFileFromSharedStorage("pixoconfig.cnf");
 
                 if (configContent.Length > 0)
                 {
-                    Debug.unityLogger.Log(LogType.Log, TAG, "Configuration is not empty.");
                     ConfigurationTypes configData = JsonConvert.DeserializeObject<ConfigurationTypes>(configContent);
                     if (configData == null)
                     {
-                        Debug.unityLogger.Log(LogType.Log, TAG, "Failed to deserialize the config.");
+                        ApexLog.Error(TAG, "Failed to deserialize the config.");
                         return;
                     }
 
@@ -327,25 +311,21 @@ namespace PixoVR.Apex
                     {
                         if (configData.Platform.Contains("Production", StringComparison.CurrentCultureIgnoreCase))
                         {
-                            Debug.unityLogger.Log(LogType.Log, TAG, "NA Production platform target.");
                             platformTargetServer = PlatformServer.NA_PRODUCTION;
                         }
 
                         if (configData.Platform.Contains("Dev", StringComparison.CurrentCultureIgnoreCase))
                         {
-                            Debug.unityLogger.Log(LogType.Log, TAG, "NA Dev platform target.");
                             platformTargetServer = PlatformServer.NA_DEV;
                         }
 
                         if (configData.Platform.Contains("Stage", StringComparison.CurrentCultureIgnoreCase))
                         {
-                            Debug.unityLogger.Log(LogType.Log, TAG, "NA Stage platform target.");
                             platformTargetServer = PlatformServer.NA_STAGE;
                         }
                     }
                     else if (configData.Platform.Contains("SA", StringComparison.CurrentCultureIgnoreCase))
                     {
-                        Debug.unityLogger.Log(LogType.Log, TAG, "SA Production platform target.");
                         platformTargetServer = PlatformServer.SA_PRODUCTION;
                     }
 
@@ -358,18 +338,12 @@ namespace PixoVR.Apex
 
         void SetupAPI()
         {
-            Debug.unityLogger.Log(LogType.Log, TAG, "Mac Address: " + ApexUtils.GetMacAddress());
             if (serverIP.Length == 0)
             {
                 serverIP = GetEndpointFromTarget(platformTargetServer);
             }
 
             apexAPIHandler = new PixoPlatformAPIHandler(serverIP);
-
-            if (apexAPIHandler != null)
-            {
-                Debug.unityLogger.Log(LogType.Log, TAG, "Apex API Handler is not null!");
-            }
 
             apexAPIHandler.SetPlatformEndpoint(GetPlatformEndpointFromPlatformTarget(platformTargetServer));
             if (apexAPIHandler is PixoPlatformAPIHandler)
@@ -397,7 +371,6 @@ namespace PixoVR.Apex
             {
                 var applicationArugments = PixoPlatformUtilities.ParseApplicationArguments();
                 _ParsePassedData(applicationArugments);
-                Debug.unityLogger.Log(LogType.Log, TAG, $"Login Token: {(string.IsNullOrEmpty(PassedLoginToken) ? "<Null>" : PassedLoginToken)}");
                 hasParsedArguments = true;
             }
         }
@@ -409,7 +382,6 @@ namespace PixoVR.Apex
 
         void _ExitApplication(string nextExitApplication)
         {
-            Debug.unityLogger.Log(LogType.Log, TAG, "ApexSystem::_ExitApplication");
             if (nextExitApplication == null)
             {
                 nextExitApplication = "";
@@ -422,11 +394,7 @@ namespace PixoVR.Apex
                 returnTargetType = "url";
             }
 
-            Debug.unityLogger.Log(LogType.Log, TAG, "" + nextExitApplication + " " + returnTargetType);
-
             string parameters = "";
-
-            Debug.unityLogger.Log(LogType.Log, TAG, "Building parameters for url.");
 
             if (CurrentUser != null)
             {
@@ -461,15 +429,10 @@ namespace PixoVR.Apex
                 parameters += "targettype=" + returnTargetType;
             }
 
-            Debug.unityLogger.Log(LogType.Log, TAG, "Checking the return target parameter.");
-
             if (!string.IsNullOrEmpty(CurrentExitTarget))
             {
-                Debug.unityLogger.Log(LogType.Log, TAG, "Had a valid return target parameter.");
                 if (targetTypeParameter.Equals("url", StringComparison.OrdinalIgnoreCase))
                 {
-                    Debug.unityLogger.Log(LogType.Log, TAG, "Return Target is a URL.");
-
                     string returnURL = CurrentExitTarget;
                     if (!string.IsNullOrEmpty(parameters))
                     {
@@ -480,19 +443,14 @@ namespace PixoVR.Apex
 
                         returnURL += parameters;
                     }
-                    Debug.unityLogger.Log(LogType.Log, TAG, "Custom Target: " + returnURL);
                     PixoPlatformUtilities.OpenURL(returnURL);
                     PixoPlatformUtilities.CloseCurrentApplication();
                     return;
                 }
                 else
                 {
-                    Debug.unityLogger.Log(LogType.Log, TAG, $"Return Target is a package name. {CurrentExitTarget}");
-
                     List<string> keys = new List<string>(),
                         values = new List<string>();
-
-                    Debug.unityLogger.Log(LogType.Log, TAG, "Adding pixo token.");
 
                     if (CurrentUser != null)
                     {
@@ -505,23 +463,17 @@ namespace PixoVR.Apex
                         values.Add(PassedLoginToken);
                     }
 
-                    Debug.unityLogger.Log(LogType.Log, TAG, "Adding optional.");
-
                     if (!string.IsNullOrEmpty(optionalParameter))
                     {
                         keys.Add("optional");
                         values.Add(optionalParameter);
                     }
 
-                    Debug.unityLogger.Log(LogType.Log, TAG, "Adding return target.");
-
                     if (!string.IsNullOrEmpty(nextExitApplication))
                     {
                         keys.Add("returntarget");
                         values.Add(nextExitApplication);
                     }
-
-                    Debug.unityLogger.Log(LogType.Log, TAG, "Adding return target type.");
 
                     if (!string.IsNullOrEmpty(returnTargetType))
                     {
@@ -572,7 +524,7 @@ namespace PixoVR.Apex
         {
             if (!IsModuleVersionValid())
             {
-                Debug.unityLogger.Log(LogType.Warning, TAG, $"{moduleVersion} is an invalid module version.");
+                ApexLog.Warning(TAG, $"{moduleVersion} is an invalid module version.");
             }
             deviceID = SystemInfo.deviceUniqueIdentifier;
             deviceModel = SystemInfo.deviceModel;
@@ -612,17 +564,15 @@ namespace PixoVR.Apex
 
         void OnWebSocketConnected()
         {
-            Debug.unityLogger.Log(LogType.Log, TAG, "Websocket connected successfully.");
         }
 
         void OnWebSocketConnectFailed(string reason)
         {
-            Debug.unityLogger.Log(LogType.Error, TAG, "Websocket failed to connect with error: " + reason);
+            ApexLog.Error(TAG, "Websocket failed to connect with error: " + reason);
         }
 
         void OnWebSocketReceive(string data)
         {
-            Debug.unityLogger.Log(LogType.Log, TAG, "Websocket received: " + data);
             try
             {
                 if (data.Contains("auth_code"))
@@ -639,14 +589,13 @@ namespace PixoVR.Apex
             }
             catch (Exception ex)
             {
-                Debug.unityLogger.Log(LogType.Log, TAG, ex.Message);
+                ApexLog.Warning(TAG, ex.Message);
             }
         }
 
         // TODO: Replace this for OnWebSocketReceive auth login as well.
         protected void HandleWebSocketLogin(bool successful, object responseData)
         {
-            Debug.unityLogger.Log(LogType.Log, TAG, "Handling Login");
             currentUserInformation.User = null;
             currentUserInformation.ModuleUserInformation = null;
 
@@ -682,7 +631,7 @@ namespace PixoVR.Apex
             else
             {
                 FailureResponse failureData = responseData as FailureResponse;
-                Debug.unityLogger.Log(LogType.Log, TAG, string.Format("Failed to log in.\nError: {0}", failureData.Message));
+                ApexLog.Warning(TAG, string.Format("Failed to log in.\nError: {0}", failureData.Message));
                 pendingWebSocketLoginFailure?.Invoke(null, failureData);
                 pendingAuthCodeReceived = null;
                 pendingWebSocketLoginSuccess = null;
@@ -692,7 +641,6 @@ namespace PixoVR.Apex
 
         void OnWebSocketClosed(System.Net.WebSockets.WebSocketCloseStatus reason)
         {
-            Debug.unityLogger.Log(LogType.Log, TAG, "Websocket closed with reason: " + reason);
         }
 
         bool IsModuleVersionValid()
@@ -768,20 +716,17 @@ namespace PixoVR.Apex
 
         public static void LoginWithToken(Action<HttpResponseMessage, ActiveUserInformation> success = null, Action<HttpResponseMessage, FailureResponse> failure = null)
         {
-            Debug.unityLogger.Log(LogType.Log, TAG, $"Login with token of token {(string.IsNullOrEmpty(PassedLoginToken) ? "<none>" : PassedLoginToken)}");
             LoginWithToken(PassedLoginToken, success, failure);
         }
 
         public static void LoginWithToken(string token, Action<HttpResponseMessage, ActiveUserInformation> success = null, Action<HttpResponseMessage, FailureResponse> failure = null)
         {
-            Debug.unityLogger.Log(LogType.Log, TAG, $"Calling LoginWithToken ({token})");
             if (string.IsNullOrEmpty(token))
             {
                 failure?.Invoke(null, Instance.GenerateFailureResponse("No token passed to login with."));
                 return;
             }
 
-            Debug.unityLogger.Log(LogType.Log, TAG, $"Logging in with token: {token}");
             ApexAPIHandler.LoginWithToken(token, (rawResponse, response) =>
             {
                 Instance.OnLoginSucceeded(rawResponse, response, success, failure);
@@ -794,10 +739,9 @@ namespace PixoVR.Apex
 
         public static void Login(LoginData login, Action<HttpResponseMessage, ActiveUserInformation> success = null, Action<HttpResponseMessage, FailureResponse> failure = null)
         {
-            Debug.unityLogger.Log(LogType.Log, TAG, "_Login called.");
             if (ApexAPIHandler == null)
             {
-                Debug.unityLogger.Log(LogType.Log, TAG, "API Handler is null.");
+                ApexLog.Error(TAG, "API Handler is null.");
                 failure?.Invoke(null,
                     Instance.GenerateFailureResponse(
                         "There was an error reaching the platform, please contact your administrator."
@@ -808,14 +752,13 @@ namespace PixoVR.Apex
 
             if (string.IsNullOrEmpty(login.Login))
             {
-                Debug.unityLogger.Log(LogType.Log, TAG, "[Login] No user name.");
+                ApexLog.Warning(TAG, "[Login] No user name.");
                 failure?.Invoke(null, Instance.GenerateFailureResponse("No username or email entered."));
                 return;
             }
 
             if (string.IsNullOrEmpty(login.Password))
             {
-                Debug.unityLogger.Log(LogType.Log, TAG, "[Login] No password.");
                 login.Password = "<empty>";
             }
 
@@ -827,8 +770,6 @@ namespace PixoVR.Apex
                 Instance.OnLoginFailed(rawResponse, response);
                 failure?.Invoke(rawResponse, response);
             });
-
-            Debug.unityLogger.Log(LogType.Log, TAG, "Login called.");
         }
 
         public static void Login(string username, string password, Action<HttpResponseMessage, ActiveUserInformation> success = null, Action<HttpResponseMessage, FailureResponse> failure = null)
@@ -845,7 +786,6 @@ namespace PixoVR.Apex
         {
             Instance._JoinSession(scenarioID, contextExtension, (response, formattedResponse) =>
             {
-                Debug.unityLogger.Log(LogType.Log, TAG, string.Format("[ApexSystem] Session Id is {0}.", formattedResponse.SessionId));
                 Instance.heartbeatSessionID = formattedResponse.SessionId;
                 Instance.sessionInProgress = true;
                 success?.Invoke(response, formattedResponse);
@@ -936,10 +876,8 @@ namespace PixoVR.Apex
 
         protected void _ParsePassedData(Dictionary<string, string> arguments)
         {
-            Debug.unityLogger.Log(LogType.Log, TAG, "Parsing passed data.");
             if (arguments == null)
             {
-                Debug.unityLogger.Log(LogType.Log, TAG, "No arguments found for the application.");
                 return;
             }
 
@@ -952,15 +890,11 @@ namespace PixoVR.Apex
             if (arguments.ContainsKey("targettype"))
                 TargetType = arguments["targettype"];
 
-            Debug.unityLogger.Log(LogType.Log, TAG, "Is the token already set?");
             if (string.IsNullOrEmpty(PassedLoginToken))
             {
-                Debug.unityLogger.Log(LogType.Log, TAG, "Token is not set, but does the arguments contain a token?");
                 if (arguments.ContainsKey("pixotoken"))
                 {
-                    Debug.unityLogger.Log(LogType.Log, TAG, "Token was found in the arguments.");
                     string token = arguments["pixotoken"];
-                    Debug.unityLogger.Log(LogType.Log, TAG, $"Found pixotoken {token}.");
                     if (!string.IsNullOrEmpty(token))
                     {
                         PassedLoginToken = string.Copy(token);
@@ -971,11 +905,9 @@ namespace PixoVR.Apex
 
         protected bool _CheckModuleAccess(int targetModuleID = -1, Action<HttpResponseMessage, ActiveUserInformation> success = null, Action<HttpResponseMessage, FailureResponse> failure = null)
         {
-            Debug.unityLogger.Log(LogType.Log, TAG, "_CheckModuleAccess called.");
-
             if (CurrentUser == null)
             {
-                Debug.unityLogger.Log(LogType.Error, TAG, "Cannot check user's module access with no active login.");
+                ApexLog.Error(TAG, "Cannot check user's module access with no active login.");
                 return false;
             }
 
@@ -984,7 +916,6 @@ namespace PixoVR.Apex
                 targetModuleID = moduleID;
             }
 
-            Debug.unityLogger.Log(LogType.Log, TAG, $"Checking module access of module {targetModuleID} from user {CurrentUser.ID} and device serial number {(string.IsNullOrEmpty(deviceSerialNumber) == true ? "---" : deviceSerialNumber)}");
             apexAPIHandler.GetModuleAccess(targetModuleID, CurrentUser.ID, deviceSerialNumber, (message, userInformation) =>
                 {
                     currentUserInformation.ModuleUserInformation = userInformation.ModuleUserInformation;
@@ -999,14 +930,13 @@ namespace PixoVR.Apex
         {
             if (CurrentUser == null)
             {
-                Debug.unityLogger.Log(LogType.Error, TAG, "Cannot join session with no active login.");
+                ApexLog.Error(TAG, "Cannot join session with no active login.");
                 failure?.Invoke(null, new FailureResponse { Error = "true", Message = "Cannot join session with no active login." });
                 return;
             }
 
-            Debug.Log("Joining Session.");
 #if PIXOVR_MODULEACCESS_BYPASS
-            Debug.unityLogger.Log(LogType.Warning, TAG, "Bypassing user access check..");
+            ApexLog.Warning(TAG, "Bypassing user access check..");
 #else
             if (UserHasAccess == false)
             {
@@ -1022,7 +952,7 @@ namespace PixoVR.Apex
 
             if (sessionInProgress == true)
             {
-                Debug.unityLogger.Log(LogType.Error, TAG,
+                ApexLog.Error(TAG,
                     "Session is already in progress."
                         + " The previous session didn't complete or a new session was started during an active session."
                 );
@@ -1118,7 +1048,7 @@ namespace PixoVR.Apex
         protected void _SendSessionEvent(Statement eventStatement, Action<HttpResponseMessage, object> success, Action<HttpResponseMessage, FailureResponse> failure)
         {
 #if PIXOVR_MODULEACCESS_BYPASS
-            Debug.unityLogger.Log(LogType.Warning, TAG, "Bypassing user access check.");
+            ApexLog.Warning(TAG, "Bypassing user access check.");
 #else
             if (UserHasAccess == false)
             {
@@ -1129,47 +1059,47 @@ namespace PixoVR.Apex
 
             if (CurrentUser == null)
             {
-                Debug.unityLogger.Log(LogType.Error, TAG, "Cannot send a session event with no active login.");
+                ApexLog.Error(TAG, "Cannot send a session event with no active login.");
                 failure?.Invoke(null, new FailureResponse { Error = "true", Message = "Cannot send a session event with no active login." });
                 return;
             }
 
             if (sessionInProgress == false)
             {
-                Debug.unityLogger.Log(LogType.Error, TAG, "No session in progress to send event for.");
+                ApexLog.Error(TAG, "No session in progress to send event for.");
                 failure?.Invoke(null, new FailureResponse { Error = "true", Message = "No session in progress to send event for." });
                 return;
             }
 
             if (eventStatement == null)
             {
-                Debug.unityLogger.Log(LogType.Error, TAG, "No event data to send.");
+                ApexLog.Error(TAG, "No event data to send.");
                 failure?.Invoke(null, new FailureResponse { Error = "true", Message = "No event data to send." });
                 return;
             }
 
             if (eventStatement.actor != null)
             {
-                Debug.unityLogger.Log(LogType.Warning, TAG, "Actor data should not be filled out.");
+                ApexLog.Warning(TAG, "Actor data should not be filled out.");
             }
 
             if (eventStatement.verb == null)
             {
-                Debug.unityLogger.Log(LogType.Error, TAG, "Verb missing from eventStatement.");
+                ApexLog.Error(TAG, "Verb missing from eventStatement.");
                 failure?.Invoke(null, new FailureResponse { Error = "true", Message = "Verb missing from eventStatement." });
                 return;
             }
 
             if (eventStatement.verb.id == null)
             {
-                Debug.unityLogger.Log(LogType.Error, TAG, "verb.id missing from eventStatement.");
+                ApexLog.Error(TAG, "verb.id missing from eventStatement.");
                 failure?.Invoke(null, new FailureResponse { Error = "true", Message = "verb.id missing from eventStatement." });
                 return;
             }
 
             if (eventStatement.target == null)
             {
-                Debug.unityLogger.Log(LogType.Error, TAG, "Object (target) missing from eventStatement.");
+                ApexLog.Error(TAG, "Object (target) missing from eventStatement.");
                 failure?.Invoke(null, new FailureResponse { Error = "true", Message = "Object (target) missing from eventStatement." });
                 return;
             }
@@ -1201,7 +1131,7 @@ namespace PixoVR.Apex
         protected void _CompleteSession(SessionData currentSessionData, Extension contextExtension, Extension resultExtension, Action<HttpResponseMessage, object> success = null, Action<HttpResponseMessage, FailureResponse> failure = null)
         {
 #if PIXOVR_MODULEACCESS_BYPASS
-            Debug.unityLogger.Log(LogType.Warning, TAG, "Bypassing user access check..");
+            ApexLog.Warning(TAG, "Bypassing user access check..");
 #else
             if (UserHasAccess == false)
             {
@@ -1212,14 +1142,14 @@ namespace PixoVR.Apex
 
             if (CurrentUser == null)
             {
-                Debug.unityLogger.Log(LogType.Error, TAG, "Cannot complete session with no active login.");
+                ApexLog.Error(TAG, "Cannot complete session with no active login.");
                 failure?.Invoke(null, new FailureResponse { Error = "true", Message = "Cannot complete session with no active login." });
                 return;
             }
 
             if (sessionInProgress == false)
             {
-                Debug.unityLogger.Log(LogType.Error, TAG, "No session in progress to complete.");
+                ApexLog.Error(TAG, "No session in progress to complete.");
                 failure?.Invoke(null, new FailureResponse { Error = "true", Message = "No session in progress to complete." });
                 return;
             }
@@ -1430,7 +1360,6 @@ namespace PixoVR.Apex
 
         protected void OnAPIResponse(ResponseType response, HttpResponseMessage message, object responseData)
         {
-            Debug.unityLogger.Log(LogType.Log, TAG, "On API Response");
             bool success = message.IsSuccessStatusCode;
             if (responseData is FailureResponse)
             {
@@ -1473,7 +1402,7 @@ namespace PixoVR.Apex
 
         protected void OnLoginFailed(HttpResponseMessage response, FailureResponse failureResponse)
         {
-            Debug.unityLogger.Log(LogType.Log, TAG, string.Format("Failed to log in.\nError: {0}", failureResponse.Message));
+            ApexLog.Warning(TAG, string.Format("Failed to log in.\nError: {0}", failureResponse.Message));
             currentUserInformation.ModuleUserInformation = null;
             currentUserInformation.User = null;
         }
@@ -1495,7 +1424,7 @@ namespace PixoVR.Apex
         {
             if (CurrentUser == null)
             {
-                Debug.unityLogger.Log(LogType.Error, TAG, "No user logged in to generate code.");
+                ApexLog.Error(TAG, "No user logged in to generate code.");
                 failure?.Invoke(null, new FailureResponse { Error = "true", Message = "No user logged in to generate code." });
                 return false;
             }
@@ -1508,14 +1437,14 @@ namespace PixoVR.Apex
         {
             if (CurrentUser == null)
             {
-                Debug.unityLogger.Log(LogType.Error, TAG, "No current user logged in.");
+                ApexLog.Error(TAG, "No current user logged in.");
                 failure?.Invoke(null, new FailureResponse { Error = "true", Message = "No current user logged in." });
                 return;
             }
 
             if (userId < 0)
             {
-                Debug.unityLogger.Log(LogType.Error, TAG, "User id is invalid.");
+                ApexLog.Error(TAG, "User id is invalid.");
                 failure?.Invoke(null, new FailureResponse { Error = "true", Message = "User id is invalid." });
                 return;
             }
@@ -1529,7 +1458,7 @@ namespace PixoVR.Apex
 
             if (CurrentUser == null)
             {
-                Debug.LogError("[ApexSystem] No user logged in to get the user metrics for the current user org.");
+                ApexLog.Error(TAG, "No user logged in to get the user metrics for the current user org.");
                 failure?.Invoke(null, new FailureResponse { Error = "true", Message = "No user logged in to retrieve org devices." });
                 return;
             }
@@ -1543,7 +1472,7 @@ namespace PixoVR.Apex
 
             if (CurrentUser == null)
             {
-                Debug.LogError("[ApexSystem] No user logged in to retrieve org devices.");
+                ApexLog.Error(TAG, "No user logged in to retrieve org devices.");
                 failure?.Invoke(null, new FailureResponse { Error = "true", Message = "No user logged in to retrieve org devices." });
                 return;
             }
@@ -1557,7 +1486,7 @@ namespace PixoVR.Apex
 
             if (CurrentUser == null)
             {
-                Debug.LogError("[ApexSystem] No user logged in to retrieve session history.");
+                ApexLog.Error(TAG, "No user logged in to retrieve session history.");
                 failure?.Invoke(null, new FailureResponse { Error = "true", Message = "No user logged in to retrieve session history." });
                 return;
             }
@@ -1572,7 +1501,7 @@ namespace PixoVR.Apex
             FailureResponse failureResponse = LogSubmission.Prepare(CurrentUser?.Token, ModuleID, filePath, out LogSubmissionRequest request);
             if (failureResponse != null)
             {
-                Debug.unityLogger.Log(LogType.Error, TAG, failureResponse.Message);
+                ApexLog.Error(TAG, failureResponse.Message);
                 failure?.Invoke(null, failureResponse);
                 return;
             }

@@ -91,7 +91,6 @@ namespace PixoVR.Apex
         public override void SetEndpoint(string endpointUrl)
         {
             URL = endpointUrl;
-            Debug.Log("[PixoPlatformAPIHandler] Set Endpoint to " + URL);
         }
 
         public override void SetPlatformEndpoint(string endpointUrl)
@@ -113,7 +112,7 @@ namespace PixoVR.Apex
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogWarning("Exception has occurred: " + ex.Message);
+                    ApexLog.Warning(nameof(PixoPlatformAPIHandler), "Exception has occurred: " + ex.Message);
                     var bad = BadRequestResponse();
                     OnAPIResponse?.Invoke(ResponseType.RT_FAILED_RESPONSE, bad, null);
                     failure?.Invoke(bad, new FailureResponse { Error = "True", HttpCode = "400", Message = "Failed " });
@@ -165,7 +164,6 @@ namespace PixoVR.Apex
                     await SendAsync(uwr);
                     response = ToHttpResponse(uwr);
                     string body = uwr.downloadHandler.text;
-                    Debug.Log(body);
 
                     JObject jsonResponse = JObject.Parse(body);
                     var failureResponse = GetGQLFailureResponse(jsonResponse, "generateAuthCode");
@@ -186,7 +184,7 @@ namespace PixoVR.Apex
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogError($"Error generating assisted login: {ex.Message}");
+                    ApexLog.Error(nameof(PixoPlatformAPIHandler), $"Error generating assisted login: {ex.Message}");
                     response = InternalErrorResponse();
                     failure?.Invoke(response, new FailureResponse { Error = "true", Message = ex.Message });
                     return;
@@ -238,7 +236,7 @@ namespace PixoVR.Apex
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogError($"Error retrieving users: {ex.Message}");
+                    ApexLog.Error(nameof(PixoPlatformAPIHandler), $"Error retrieving users: {ex.Message}");
                     response = InternalErrorResponse();
                     failure?.Invoke(response, new FailureResponse { Error = "true", Message = ex.Message });
                 }
@@ -288,7 +286,7 @@ namespace PixoVR.Apex
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogError($"Error retrieving devices: {ex.Message}");
+                    ApexLog.Error(nameof(PixoPlatformAPIHandler), $"Error retrieving devices: {ex.Message}");
                     response = InternalErrorResponse();
                     failure?.Invoke(response, new FailureResponse { Error = "true", Message = ex.Message });
                     return;
@@ -346,7 +344,7 @@ namespace PixoVR.Apex
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogError($"Error retrieving session history: {ex.Message}");
+                    ApexLog.Error(nameof(PixoPlatformAPIHandler), $"Error retrieving session history: {ex.Message}");
                     response = InternalErrorResponse();
                     failure?.Invoke(response, new FailureResponse { Error = "true", Message = ex.Message });
                     return;
@@ -358,16 +356,11 @@ namespace PixoVR.Apex
 
         public override async void LoginWithToken(string token, Action<HttpResponseMessage, ActiveUserInformation> success, Action<HttpResponseMessage, FailureResponse> failure)
         {
-            Debug.unityLogger.Log(LogType.Error, "WebGLPA", $"Setting passed login token to {token}");
-            Debug.Log($"[WebGLPA] Sending login with a token.");
             using (UnityWebRequest uwr = MakeGet(apiURL, "/v2/auth/validate-signature", token))
             {
-                Debug.unityLogger.Log(LogType.Error, "WebGLPA", $"Sending async");
                 await SendAsync(uwr);
-                Debug.unityLogger.Log(LogType.Error, "WebGLPA", $"Get response, transforming it.");
                 HttpResponseMessage response = ToHttpResponse(uwr);
                 string body = uwr.downloadHandler.text;
-                Debug.unityLogger.Log(LogType.Error, "WebGLPA",$"Body returned as {body}");
 
                 object responseContent = JsonConvert.DeserializeObject<UserLoginResponseContent>(body);
                 if ((responseContent as UserLoginResponseContent).HasErrored())
@@ -377,7 +370,6 @@ namespace PixoVR.Apex
                     return;
                 }
 
-                Debug.unityLogger.Log(LogType.Error, "WebGLPA",$"Got a valid login response!");
                 ActiveUserInformation userInformation = new ActiveUserInformation();
                 userInformation.User = (responseContent as UserLoginResponseContent).User;
                 success?.Invoke(response, userInformation);
@@ -386,15 +378,12 @@ namespace PixoVR.Apex
 
         public override async void Login(LoginData login, Action<HttpResponseMessage, ActiveUserInformation> success, Action<HttpResponseMessage, FailureResponse> failure)
         {
-            Debug.Log("[WebGLPA] Calling Login.");
             string jsonBody = JsonUtility.ToJson(login);
-            Debug.Log("[WebGLPA] Call to post api login.");
             using (UnityWebRequest uwr = MakePost(URL, "/login", jsonBody))
             {
                 await SendAsync(uwr);
                 HttpResponseMessage response = ToHttpResponse(uwr);
                 string body = uwr.downloadHandler.text;
-                Debug.Log("[WebGLPA] Got response body: " + body);
 
                 object responseContent = JsonConvert.DeserializeObject<LoginResponseContent>(body);
                 if ((responseContent as LoginResponseContent).HasErrored())
@@ -404,7 +393,6 @@ namespace PixoVR.Apex
                     return;
                 }
 
-                Debug.Log("[WebGLPA] Response content deserialized.");
                 ActiveUserInformation userInformation = new ActiveUserInformation();
                 userInformation.User = responseContent as LoginResponseContent;
                 success?.Invoke(response, userInformation);
@@ -465,7 +453,6 @@ namespace PixoVR.Apex
                 await SendAsync(uwr);
                 HttpResponseMessage response = ToHttpResponse(uwr);
                 string body = uwr.downloadHandler.text;
-                Debug.Log($"[WebGLPA] Body returned as {body}");
 
                 QuickIDAuthGetUsersResponse responseContent = JsonConvert.DeserializeObject<QuickIDAuthGetUsersResponse>(body);
                 if (responseContent.HasErrored())
@@ -481,16 +468,12 @@ namespace PixoVR.Apex
 
         public override async void QuickIDLogin(QuickIDLoginData login, Action<HttpResponseMessage, ActiveUserInformation> success, Action<HttpResponseMessage, FailureResponse> failure)
         {
-            Debug.Log("[WebGLPA] Calling Quick ID login.");
             string jsonBody = JsonUtility.ToJson(login);
-            Debug.Log("[WebGLPA] Quick ID login request content: " + jsonBody);
-            Debug.Log("[WebGLPA] Call to post api Quick ID login.");
             using (UnityWebRequest uwr = MakePost(apiURL, "/v2/auth/quick-id/login", jsonBody))
             {
                 await SendAsync(uwr);
                 HttpResponseMessage response = ToHttpResponse(uwr);
                 string body = uwr.downloadHandler.text;
-                Debug.Log("[WebGLPA] Got response body: " + body);
 
                 object responseContent = JsonConvert.DeserializeObject<PlatformLoginResponse>(body);
                 var loginResponseContent = new LoginResponseContent();
@@ -498,7 +481,6 @@ namespace PixoVR.Apex
                 if ((responseContent as PlatformLoginResponse).HasErrored())
                 {
                     responseContent = JsonConvert.DeserializeObject<FailureResponse>(body);
-                    Debug.Log("[WebGLPA] Response content deserialized and mapped.");
                     failure?.Invoke(response, responseContent as FailureResponse);
                     return;
                 }
@@ -518,7 +500,7 @@ namespace PixoVR.Apex
                 }
                 else
                 {
-                    Debug.Log("[WebGLPA] Quick ID login response did not contain user data.");
+                    ApexLog.Warning(nameof(PixoPlatformAPIHandler), "Quick ID login response did not contain user data.");
                 }
 
                 ActiveUserInformation userInformation = new ActiveUserInformation();
@@ -529,17 +511,13 @@ namespace PixoVR.Apex
 
         public override async void GetModuleAccess(int moduleId, int userId, string serialNumber, Action<HttpResponseMessage, ActiveUserInformation> success, Action<HttpResponseMessage, FailureResponse> failure)
         {
-            Debug.Log("[WebGLPA Handler] Get Module Access");
-
             string optionalParameters = "";
-            Debug.Log($"Checking for a serial number: {serialNumber}");
             if (!string.IsNullOrEmpty(serialNumber))
             {
                 optionalParameters = "?serial=" + serialNumber;
             }
 
             string path = String.Format("/access/user/{0}/module/{1}{2}", userId, moduleId, optionalParameters);
-            Debug.Log($"[{GetType().Name}] Checking module access at: " + path);
 
             string uri = URL.TrimEnd('/') + path;
             var uwr = UnityWebRequest.Get(uri);
@@ -549,7 +527,6 @@ namespace PixoVR.Apex
                 await SendAsync(uwr);
                 HttpResponseMessage response = ToHttpResponse(uwr);
                 string body = uwr.downloadHandler.text;
-                Debug.Log($"[{GetType().Name}] GetModuleAccess return body: {body}");
 
                 object responseContent = JsonConvert.DeserializeObject<FailureResponse>(body);
                 if (!(responseContent as FailureResponse).HasErrored())
@@ -662,7 +639,6 @@ namespace PixoVR.Apex
                     await SendAsync(uwr);
                     response = ToHttpResponse(uwr);
                     string body = uwr.downloadHandler.text;
-                    Debug.Log("Body: " + body);
 
                     JObject jsonResponse = JObject.Parse(body);
                     var failureResponse = GetGQLFailureResponse(jsonResponse, "user");
@@ -680,7 +656,7 @@ namespace PixoVR.Apex
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogError($"Error retrieving users: {ex.Message}");
+                    ApexLog.Error(nameof(PixoPlatformAPIHandler), $"Error retrieving users: {ex.Message}");
                     response = InternalErrorResponse();
                     failure?.Invoke(response, new FailureResponse { Error = "true", Message = ex.Message });
                 }
@@ -706,7 +682,7 @@ namespace PixoVR.Apex
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogError($"Error submitting log: {ex.Message}");
+                    ApexLog.Error(nameof(PixoPlatformAPIHandler), $"Error submitting log: {ex.Message}");
                     failure?.Invoke(InternalErrorResponse(), new FailureResponse { Error = "true", Message = ex.Message });
                     return;
                 }
@@ -758,7 +734,6 @@ namespace PixoVR.Apex
             if (!string.IsNullOrEmpty(platform))
                 path += $"?platform={platform}";
 
-            Debug.Log($"GetModuleList built endpoint: {path}");
             using (UnityWebRequest uwr = MakeGet(URL, path, authToken))
             {
                 await SendAsync(uwr);
@@ -776,7 +751,7 @@ namespace PixoVR.Apex
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogWarning(ex);
+                    ApexLog.Warning(nameof(PixoPlatformAPIHandler), ex);
                 }
 
                 List<OrgModule> orgModules = new List<OrgModule>();
@@ -791,7 +766,6 @@ namespace PixoVR.Apex
                     }
                 }
 
-                Debug.Log(orgModules.Count.ToString());
                 OnAPIResponse.Invoke(ResponseType.RT_GET_MODULES_LIST, response, orgModules);
             }
         }
