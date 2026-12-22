@@ -127,8 +127,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### [1.10.0] - 2026-09-16
  - Added **SubmitLog** to upload a log file (.txt, .log or .zip) for the signed-in user. The log is filed under the configured module ID and the user's organization and account.
-
-### [Unreleased]
- - Removed verbose SDK logging (request/response bodies, flow tracing, and logs that printed login tokens). Remaining warnings and errors go through the new `ApexLog` helper and are compiled in only when the `PIXOVR_APEX_DEBUG` scripting define symbol is set.
  - Added **ApexUtils.SDKSourceHash**, a SHA-256 of the SDK Runtime sources, and sends it as `sdk_source_hash` in the xAPI context extensions alongside `sdk_version`. It changes whenever ApexSystem or any code it compiles against changes, independent of the package version.
  - The editor regenerates the hash automatically when the package is embedded or local. Outside Unity, run `python3 "Tools~/source_hash.py" --write`. CI fails if the committed hash is stale.
+
+### [1.10.1] - 2026-12-22
+ - Removed a substantial amount of SDK logging, including request/response bodies, heartbeat and flow tracing, and logs that printed login tokens.
+ - Important runtime warnings and errors are now locked behind the `PIXOVR_APEX_DEBUG` preprocessor symbol and are off by default. To see them, add the symbol to **Project Settings > Player > Scripting Define Symbols**. Failures are still reported through the `failure` callbacks.
