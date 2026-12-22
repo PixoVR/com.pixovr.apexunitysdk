@@ -49,7 +49,7 @@ namespace PixoVR.Apex.XAPI
             }
             catch(UriFormatException e)
             {
-                UnityEngine.Debug.LogError(e);
+                ApexLog.Error(nameof(Extension), e);
             }
         }
 
@@ -63,7 +63,7 @@ namespace PixoVR.Apex.XAPI
             }
             catch (UriFormatException e)
             {
-                UnityEngine.Debug.LogError(e);
+                ApexLog.Error(nameof(Extension), e);
             }
         }
 

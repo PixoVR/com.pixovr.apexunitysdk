@@ -48,7 +48,7 @@ namespace PixoVR.Apex
 
         HttpResponseMessage HandleException(Exception exception)
         {
-            Debug.LogWarning("Exception has occurred: " + exception.Message);
+            ApexLog.Warning(nameof(OldPlatformAPIHandler), "Exception has occurred: " + exception.Message);
             HttpResponseMessage badRequestResponse = new HttpResponseMessage(System.Net.HttpStatusCode.BadRequest);
             OnAPIResponse.Invoke(ResponseType.RT_FAILED_RESPONSE, badRequestResponse, null);
             return badRequestResponse;
@@ -57,7 +57,6 @@ namespace PixoVR.Apex
         public override void SetEndpoint(string endpointUrl)
         {
             URL = endpointUrl;
-            Debug.Log("[OldPlatformAPIHandler] Set Endpoint to " + URL);
             handlingClient.BaseAddress = new Uri(URL);
         }
 
@@ -134,7 +133,6 @@ namespace PixoVR.Apex
             {
                 response = await apiHandlingClient.PostAsync("/v2/query", requestContent);
                 string body = await response.Content.ReadAsStringAsync();
-                Debug.Log(body);
 
                 // Parse the GraphQL response structure
                 JObject jsonResponse = JObject.Parse(body);
@@ -159,7 +157,7 @@ namespace PixoVR.Apex
             }
             catch (Exception ex)
             {
-                Debug.LogError($"Error generating assisted login: {ex.Message}");
+                ApexLog.Error(nameof(OldPlatformAPIHandler), $"Error generating assisted login: {ex.Message}");
                 response = new HttpResponseMessage(System.Net.HttpStatusCode.InternalServerError);
                 failure?.Invoke(response, new FailureResponse { Error = "true", Message = ex.Message });
                 return;
@@ -214,7 +212,7 @@ namespace PixoVR.Apex
             }
             catch (Exception ex)
             {
-                Debug.LogError($"Error retrieving users: {ex.Message}");
+                ApexLog.Error(nameof(OldPlatformAPIHandler), $"Error retrieving users: {ex.Message}");
                 response = new HttpResponseMessage(System.Net.HttpStatusCode.InternalServerError);
                 responseContent = new FailureResponse { Error = "true", Message = ex.Message };
                 failure?.Invoke(response, responseContent as FailureResponse);
@@ -266,7 +264,7 @@ namespace PixoVR.Apex
             }
             catch (Exception ex)
             {
-                Debug.LogError($"Error retrieving devices: {ex.Message}");
+                ApexLog.Error(nameof(OldPlatformAPIHandler), $"Error retrieving devices: {ex.Message}");
                 response = new HttpResponseMessage(System.Net.HttpStatusCode.InternalServerError);
                 failure?.Invoke(response, new FailureResponse { Error = "true", Message = ex.Message });
                 return;
@@ -324,7 +322,7 @@ namespace PixoVR.Apex
             }
             catch (Exception ex)
             {
-                Debug.LogError($"Error retrieving session history: {ex.Message}");
+                ApexLog.Error(nameof(OldPlatformAPIHandler), $"Error retrieving session history: {ex.Message}");
                 response = new HttpResponseMessage(System.Net.HttpStatusCode.InternalServerError);
                 failure?.Invoke(response, new FailureResponse { Error = "true", Message = ex.Message });
                 return;
@@ -335,15 +333,12 @@ namespace PixoVR.Apex
 
         public override async void LoginWithToken(string token, Action<HttpResponseMessage, ActiveUserInformation> success, Action<HttpResponseMessage, FailureResponse> failure)
         {
-            Debug.Log($"[Platform API] Logging in with token: {token}");
             apiHandlingClient.DefaultRequestHeaders.Clear();
             apiHandlingClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             apiHandlingClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
-            Debug.Log($"[Platform API] Sending login with a token.");
             HttpResponseMessage response = await apiHandlingClient.GetAsync("/v2/auth/validate-signature");
             string body = await response.Content.ReadAsStringAsync();
-            Debug.Log($"[Platform API] Body returned as {body}");
             object responseContent = JsonConvert.DeserializeObject<UserLoginResponseContent>(body);
             if ((responseContent as UserLoginResponseContent).HasErrored())
             {
@@ -352,7 +347,6 @@ namespace PixoVR.Apex
                 return;
             }
 
-            Debug.Log($"[Platform API] Got a valid login response!");
             ActiveUserInformation userInformation = new ActiveUserInformation();
             userInformation.User = (responseContent as UserLoginResponseContent).User;
             success?.Invoke(response, userInformation);
@@ -360,16 +354,13 @@ namespace PixoVR.Apex
 
         public override async void Login(LoginData login, Action<HttpResponseMessage, ActiveUserInformation> success, Action<HttpResponseMessage, FailureResponse> failure)
         {
-            Debug.Log("[Platform API] Calling Login.");
             handlingClient.DefaultRequestHeaders.Clear();
 
             HttpContent loginRequestContent = new StringContent(JsonUtility.ToJson(login));
             loginRequestContent.Headers.ContentType = new MediaTypeWithQualityHeaderValue("application/json");
 
-            Debug.Log("[Platform API] Call to post api login.");
             HttpResponseMessage response = await handlingClient.PostAsync("/login", loginRequestContent);
             string body = await response.Content.ReadAsStringAsync();
-            Debug.Log("[Platform API] Got response body: " + body);
             object responseContent = JsonConvert.DeserializeObject<LoginResponseContent>(body);
             if ((responseContent as LoginResponseContent).HasErrored())
             {
@@ -378,7 +369,6 @@ namespace PixoVR.Apex
                 return;
             }
 
-            Debug.Log("[Platform API] Response content deserialized.");
             ActiveUserInformation userInformation = new ActiveUserInformation();
             userInformation.User = responseContent as LoginResponseContent;
             success?.Invoke(response, userInformation);
@@ -439,8 +429,6 @@ namespace PixoVR.Apex
             HttpResponseMessage response = await apiHandlingClient.GetAsync(string.Format("/v2/auth/quick-id/get-users?serialNumber={0}", serialNumber));
             string body = await response.Content.ReadAsStringAsync();
 
-            Debug.Log($"[Platform API] Body returned as {body}");
-
             QuickIDAuthGetUsersResponse responseContent = JsonConvert.DeserializeObject<QuickIDAuthGetUsersResponse>(body);
             if (responseContent.HasErrored())
             {
@@ -454,17 +442,13 @@ namespace PixoVR.Apex
 
         public override async void QuickIDLogin(QuickIDLoginData login, Action<HttpResponseMessage, ActiveUserInformation> success, Action<HttpResponseMessage, FailureResponse> failure)
         {
-            Debug.Log("[Platform API] Calling Quick ID login.");
             apiHandlingClient.DefaultRequestHeaders.Clear();
 
             HttpContent loginRequestContent = new StringContent(JsonUtility.ToJson(login));
-            Debug.Log("[Platform API] Quick ID login request content: " + JsonUtility.ToJson(login));
             loginRequestContent.Headers.ContentType = new MediaTypeWithQualityHeaderValue("application/json");
 
-            Debug.Log("[Platform API] Call to post api Quick ID login.");
             HttpResponseMessage response = await apiHandlingClient.PostAsync("/v2/auth/quick-id/login", loginRequestContent);
             string body = await response.Content.ReadAsStringAsync();
-            Debug.Log("[Platform API] Got response body: " + body);
             object responseContent = JsonConvert.DeserializeObject<PlatformLoginResponse>(body);
 
             var loginResponseContent = new LoginResponseContent();
@@ -490,7 +474,7 @@ namespace PixoVR.Apex
                 }
                 else
                 {
-                    Debug.Log("[Platform API] Quick ID login response did not contain user data.");
+                    ApexLog.Warning(nameof(OldPlatformAPIHandler), "Quick ID login response did not contain user data.");
                 }
 
                 ActiveUserInformation userInformation = new ActiveUserInformation();
@@ -499,34 +483,25 @@ namespace PixoVR.Apex
                 return;
             }
 
-            Debug.Log("[Platform API] Response content deserialized and mapped.");
             failure?.Invoke(response, responseContent as FailureResponse);
         }
 
         public override async void GetModuleAccess(int moduleId, int userId, string serialNumber, Action<HttpResponseMessage, ActiveUserInformation> success, Action<HttpResponseMessage, FailureResponse> failure)
         {
-            Debug.Log("[Platform API Handler] Get Module Access");
             handlingClient.DefaultRequestHeaders.Clear();
             handlingClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("*/*"));
 
             string optionalParameters = "";
-            Debug.Log($"Checking for a serial number: {serialNumber}");
             if (!string.IsNullOrEmpty(serialNumber))
             {
                 optionalParameters = "?serial=" + serialNumber;
             }
-
-            Debug.Log(
-                $"[{GetType().Name}] Checking module access at: "
-                    + String.Format("/access/user/{0}/module/{1}{2}", userId, moduleId, optionalParameters)
-            );
 
             HttpResponseMessage response = await handlingClient.GetAsync(
                 String.Format("/access/user/{0}/module/{1}{2}", userId, moduleId, optionalParameters)
             );
             string body = await response.Content.ReadAsStringAsync();
 
-            Debug.Log($"[{GetType().Name}] GetModuleAccess return body: {body}");
             object responseContent = JsonConvert.DeserializeObject<FailureResponse>(body);
             if (!(responseContent as FailureResponse).HasErrored())
             {
@@ -660,7 +635,6 @@ namespace PixoVR.Apex
             {
                 response = await apiHandlingClient.PostAsync("/v2/query", requestContent);
                 string body = await response.Content.ReadAsStringAsync();
-                Debug.Log("Body: " + body);
 
                 JObject jsonResponse = JObject.Parse(body);
                 var failureResponse = GetGQLFailureResponse(jsonResponse, "user");
@@ -678,7 +652,7 @@ namespace PixoVR.Apex
             }
             catch (Exception ex)
             {
-                Debug.LogError($"Error retrieving users: {ex.Message}");
+                ApexLog.Error(nameof(OldPlatformAPIHandler), $"Error retrieving users: {ex.Message}");
                 response = InternalErrorResponse();
                 failure?.Invoke(response, new FailureResponse { Error = "true", Message = ex.Message });
             }

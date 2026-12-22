@@ -44,11 +44,7 @@ namespace PixoVR.Editor
                 }
             }
 
-            if (ApexSourceHash.IsUpToDate(out string currentSourceHash))
-            {
-                Debug.Log($"Apex SDK source hash is {ApexUtils.SDKSourceHash}.");
-            }
-            else
+            if (!ApexSourceHash.IsUpToDate(out string currentSourceHash))
             {
                 Debug.LogWarning($"Apex SDK source hash {ApexUtils.SDKSourceHash} does not match the SDK sources ({currentSourceHash}). " +
                     "The SDK was modified without regenerating Runtime/SDK/ApexSourceHashGenerated.cs.");
@@ -57,10 +53,7 @@ namespace PixoVR.Editor
             if (!ProjectSettings.SyncVersionsOnBuildPreProcess)
                 return;
 
-            Debug.Log("PixoVR Build Preprocess Ran!");
-            Debug.Log($"Module version is {ProjectSettings.ModuleVersion}.");
             PlayerSettings.bundleVersion = ProjectSettings.ModuleVersion;
-            Debug.Log($"Player version is {PlayerSettings.bundleVersion}.");
         }
 
         string FindPluginPath()
@@ -71,7 +64,6 @@ namespace PixoVR.Editor
                 string path = AssetDatabase.GUIDToAssetPath(guids[0]);
                 string[] pathParts = path.Split("/");
                 path = Path.Combine(pathParts[0], pathParts[1]);
-                Debug.Log("Prebuild Script path: " + path);
                 return path;
             }
 

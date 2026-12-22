@@ -2,7 +2,6 @@
 using System.Diagnostics;
 using System.IO;
 using UnityEngine;
-using UDebug = UnityEngine.Debug;
 
 namespace PixoVR.Apex
 {
@@ -10,15 +9,13 @@ namespace PixoVR.Apex
     {
         public PixoIOSPlatformUtilities() : base()
         {
-            UDebug.Log($"Initializing class {GetType().Name}");
         }
 
         public override bool OpenURL(string url)
         {
-            UDebug.Log($"{GetType().Name}::OpenURL");
             if (string.IsNullOrEmpty(url))
             {
-                UDebug.Log("Url is empty or null.");
+                ApexLog.Warning(nameof(PixoIOSPlatformUtilities), "Url is empty or null.");
                 return false;
             }
 
@@ -28,23 +25,22 @@ namespace PixoVR.Apex
 
         public override bool OpenApplication(string applicationPath, string[] argumentKeys, string[] argumentValues)
         {
-            UDebug.Log($"{GetType().Name}::OpenApplication");
             if (!string.IsNullOrEmpty(applicationPath))
             {
-                UDebug.Log("Application is empty.");
+                ApexLog.Warning(nameof(PixoIOSPlatformUtilities), "Application is empty.");
                 return false;
             }
 
             if (!File.Exists(applicationPath))
             {
-                UDebug.Log($"Application does not exist at {applicationPath}");
+                ApexLog.Warning(nameof(PixoIOSPlatformUtilities), $"Application does not exist at {applicationPath}");
                 return false;
             }
 
             int argumentCount = Mathf.Max(argumentKeys.Length, argumentValues.Length);
             if(argumentKeys.Length != argumentValues.Length)
             {
-                UDebug.LogWarning("The number of argument keys and values are not equal. Extra arguments will not be provided and mapping could be messed up.");
+                ApexLog.Warning(nameof(PixoIOSPlatformUtilities), "The number of argument keys and values are not equal. Extra arguments will not be provided and mapping could be messed up.");
             }
 
             string arguments = "";
@@ -77,16 +73,11 @@ namespace PixoVR.Apex
 #else
             string[] args = System.Environment.GetCommandLineArgs();
 
-            UDebug.Log($"First argument: {args[0]}");
-
             if(!string.IsNullOrEmpty(Application.absoluteURL))
             {
                 string urlData = Application.absoluteURL;
-                UDebug.Log($"[PixoIOSPlatformUtilities] Parse from URL {urlData}");
                 return ParseURLArguments(urlData);
             }
-
-            UDebug.Log("[PixoIOSPlatformUtilities] Parsing arguments from commandline.");
 
             
             Dictionary<string, string> parameters = new Dictionary<string, string>();

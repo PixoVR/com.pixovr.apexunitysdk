@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using UnityEngine;
-using UDebug = UnityEngine.Debug;
 
 namespace PixoVR.Apex
 {
@@ -11,15 +10,13 @@ namespace PixoVR.Apex
     {
         public PixoWindowsPlatformUtilities() : base()
         {
-            UDebug.Log($"Initializing class {GetType().Name}");
         }
 
         public override bool OpenURL(string url)
         {
-            UDebug.Log($"[{GetType().Name}] Opening url {url}");
             if (string.IsNullOrEmpty(url))
             {
-                UDebug.Log("Url is empty or null.");
+                ApexLog.Warning(nameof(PixoWindowsPlatformUtilities), "Url is empty or null.");
                 return false;
             }
 
@@ -32,20 +29,20 @@ namespace PixoVR.Apex
         {
             if (!string.IsNullOrEmpty(applicationPath))
             {
-                UDebug.Log("Application is empty.");
+                ApexLog.Warning(nameof(PixoWindowsPlatformUtilities), "Application is empty.");
                 return false;
             }
 
             if (!File.Exists(applicationPath))
             {
-                UDebug.Log($"Application does not exist at {applicationPath}");
+                ApexLog.Warning(nameof(PixoWindowsPlatformUtilities), $"Application does not exist at {applicationPath}");
                 return false;
             }
 
             int argumentCount = Mathf.Max(argumentKeys.Length, argumentValues.Length);
             if (argumentKeys.Length != argumentValues.Length)
             {
-                UDebug.LogWarning("The number of argument keys and values are not equal. Extra arguments will not be provided and mapping could be messed up.");
+                ApexLog.Warning(nameof(PixoWindowsPlatformUtilities), "The number of argument keys and values are not equal. Extra arguments will not be provided and mapping could be messed up.");
             }
 
             string arguments = "";
@@ -78,16 +75,12 @@ namespace PixoVR.Apex
 #else
             string[] args = System.Environment.GetCommandLineArgs();
 
-            UDebug.Log($"First argument: {args[0]}");
-
             if(args.Length == 2)
             {
                 string urlData = args[1];
-                UDebug.Log("[PixoWindowsPlatformUtilities] Parse from URL.");
                 return ParseURLArguments(urlData);
             }
 
-            UDebug.Log("[PixoWindowsPlatformUtilities] Parsing arguments from commandline.");
             Dictionary<string, string> parameters = new Dictionary<string, string>();
 
             // We skip the first argument, as it's the executables name.
@@ -108,7 +101,7 @@ namespace PixoVR.Apex
         {
             if (string.IsNullOrEmpty(fileName))
             {
-                UDebug.LogError("File name is null or empty.");
+                ApexLog.Error(nameof(PixoWindowsPlatformUtilities), "File name is null or empty.");
                 data = null;
                 return false;
             }
@@ -119,7 +112,7 @@ namespace PixoVR.Apex
             {
                 if (!File.Exists(path))
                 {
-                    UDebug.LogError($"File not found at path: {path}");
+                    ApexLog.Error(nameof(PixoWindowsPlatformUtilities), $"File not found at path: {path}");
                     data = null;
                     return false;
                 }
@@ -129,7 +122,7 @@ namespace PixoVR.Apex
             }
             catch (Exception ex)
             {
-                UDebug.LogError($"Failed to read file: {path}\nException: {ex.Message}");
+                ApexLog.Error(nameof(PixoWindowsPlatformUtilities), $"Failed to read file: {path}\nException: {ex.Message}");
                 data = null;
                 return false;
             }
@@ -139,7 +132,7 @@ namespace PixoVR.Apex
         {
             if (string.IsNullOrEmpty(fileName))
             {
-                UDebug.LogError("File name is null or empty.");
+                ApexLog.Error(nameof(PixoWindowsPlatformUtilities), "File name is null or empty.");
                 data = null;
                 return false;
             }
@@ -150,7 +143,7 @@ namespace PixoVR.Apex
             {
                 if (!File.Exists(path))
                 {
-                    UDebug.LogError($"File not found at path: {path}");
+                    ApexLog.Error(nameof(PixoWindowsPlatformUtilities), $"File not found at path: {path}");
                     data = null;
                     return false;
                 }
@@ -160,7 +153,7 @@ namespace PixoVR.Apex
             }
             catch (Exception ex)
             {
-                UDebug.LogError($"Failed to read file: {path}\nException: {ex.Message}");
+                ApexLog.Error(nameof(PixoWindowsPlatformUtilities), $"Failed to read file: {path}\nException: {ex.Message}");
                 data = null;
                 return false;
             }
@@ -170,14 +163,14 @@ namespace PixoVR.Apex
         {
             if (string.IsNullOrEmpty(fileName))
             {
-                UDebug.LogError("File name is null or empty.");
+                ApexLog.Error(nameof(PixoWindowsPlatformUtilities), "File name is null or empty.");
                 data = null;
                 return false;
             }
 
             if (data == null || data.Length == 0)
             {
-                UDebug.LogError("No data provided to write.");
+                ApexLog.Error(nameof(PixoWindowsPlatformUtilities), "No data provided to write.");
                 return false;
             }
 
@@ -186,12 +179,11 @@ namespace PixoVR.Apex
             try
             {
                 File.WriteAllBytes(path, data);
-                UDebug.Log($"File saved successfully at: {path}");
                 return true;
             }
             catch (Exception ex)
             {
-                UDebug.LogError($"Failed to write file at {path}:\n{ex.Message}");
+                ApexLog.Error(nameof(PixoWindowsPlatformUtilities), $"Failed to write file at {path}:\n{ex.Message}");
                 return false;
             }
         }
@@ -200,14 +192,14 @@ namespace PixoVR.Apex
         {
             if (string.IsNullOrEmpty(fileName))
             {
-                UDebug.LogError("File name is null or empty.");
+                ApexLog.Error(nameof(PixoWindowsPlatformUtilities), "File name is null or empty.");
                 data = null;
                 return false;
             }
 
             if (data == null || data.Length == 0)
             {
-                UDebug.LogError("No data provided to write.");
+                ApexLog.Error(nameof(PixoWindowsPlatformUtilities), "No data provided to write.");
                 return false;
             }
 
@@ -224,12 +216,11 @@ namespace PixoVR.Apex
                     File.WriteAllText(path, data, encoding);
                 }
 
-                UDebug.Log($"File saved successfully at: {path}");
                 return true;
             }
             catch (Exception ex)
             {
-                UDebug.LogError($"Failed to write file at {path}:\n{ex.Message}");
+                ApexLog.Error(nameof(PixoWindowsPlatformUtilities), $"Failed to write file at {path}:\n{ex.Message}");
                 return false;
             }
         }

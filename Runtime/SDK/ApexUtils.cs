@@ -30,7 +30,7 @@ namespace PixoVR.Apex.Utils
             }
             catch(Exception exception)
             {
-                Debug.LogError("[ApexUtils] " + exception.Message);
+                ApexLog.Error(nameof(ApexUtils), exception.Message);
             }
 #endif
             return macAddress;

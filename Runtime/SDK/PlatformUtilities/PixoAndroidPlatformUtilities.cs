@@ -5,7 +5,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using UnityEngine;
-using UDebug = UnityEngine.Debug;
 
 namespace PixoVR.Apex
 {
@@ -14,7 +13,6 @@ namespace PixoVR.Apex
         // TODO: Migrate functionality from the old PixoAndroidUtils into this class.
         public PixoAndroidPlatformUtilities() : base()
         {
-            UDebug.Log($"Initializing class {GetType().Name}");
         }
 
         public override bool OpenURL(string url)
@@ -39,16 +37,13 @@ namespace PixoVR.Apex
             {
                 string urlData = intent.Call<string>("getDataString");
 
-                UDebug.Log("[PixoAndroidPlatformUtilities] Parsed Passed Data.");
                 if(urlData != null && urlData.Length > 0)
                 {
-                    UDebug.Log("[PixoAndroidPlatformUtilities] Parse from URL.");
                     return ParseURLArguments(urlData);
                 }
                 else
                 {
                     // TODO: Loop through ALL extras and return them
-                    UDebug.Log("[PixoAndroidPlatformUtilities] Parsing from extras.");
                     optionalParameter = intent.Call<string>("getStringExtra", "optional");
                     returnTargetParameter = intent.Call<string>("getStringExtra", "returntarget");
                     targetTypeParameter = intent.Call<string>("getStringExtra", "targettype");
